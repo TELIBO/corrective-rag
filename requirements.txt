@@ -1,0 +1,13 @@
+faiss-cpu
+langchain-community
+langchain-core
+langchain-groq
+langchain-huggingface
+langchain-text-splitters
+langgraph
+langgraph-checkpoint-sqlite
+pydantic
+pypdf
+python-dotenv
+sentence-transformers
+streamlit>=1.65.0
