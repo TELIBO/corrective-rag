@@ -1,11 +1,13 @@
 import sqlite3
 import uuid
+import hashlib
+from pathlib import Path
 
 import streamlit as st
 from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.checkpoint.sqlite import SqliteSaver
 
-from corrective_rag import (
+from corrective_rag_v2 import (
     MAX_GENERATION_ATTEMPTS,
     MAX_WEB_SEARCHES,
     MEMORY_DB_PATH,
@@ -21,16 +23,16 @@ st.title("Corrective RAG chatbot")
 st.caption("Ask questions about the indexed PDFs. Follow-up questions use thread memory.")
 
 
-@st.cache_resource
-def get_graph():
+@st.cache_resource(max_entries=1)
+def get_graph(pdf_paths: tuple[str, ...]):
     MEMORY_DIR.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(str(MEMORY_DB_PATH), check_same_thread=False)
     checkpointer = SqliteSaver(connection)
-    return build_app(checkpointer)
+    return build_app(checkpointer, [Path(path) for path in pdf_paths])
 
 
 def load_thread_messages(thread_id: str) -> list[dict[str, str]]:
-    graph = get_graph()
+    graph = get_graph(st.session_state.active_pdf_paths)
     snapshot = graph.get_state(
         {"configurable": {"thread_id": thread_id}}
     )
@@ -60,8 +62,8 @@ def describe_update(node_name: str, update: dict) -> str:
         )
     if node_name == "refine":
         return (
-            f"Refined context: kept {len(update['kept_strips'])} of "
-            f"{len(update['strips'])} sentences."
+            f"Refined context: reranked and kept "
+            f"{len(update['kept_strips'])} chunks."
         )
     if node_name == "generate":
         return f"Generated answer {update['generation_attempts']}/{MAX_GENERATION_ATTEMPTS}."
@@ -101,6 +103,7 @@ def render_sources(state: dict) -> None:
 
 st.session_state.setdefault("thread_id", uuid.uuid4().hex)
 st.session_state.setdefault("chat_messages", [])
+st.session_state.setdefault("active_pdf_paths", (str(Path(__file__).resolve().parent / "Documents" / "dltd.pdf"),))
 
 with st.sidebar:
     st.header("Conversation")
@@ -111,6 +114,49 @@ with st.sidebar:
         st.session_state.thread_id = uuid.uuid4().hex
         st.session_state.chat_messages = []
         st.rerun()
+
+    st.header("Document ingestion")
+    uploaded_files = st.file_uploader(
+        "Upload PDF documents",
+        type=["pdf"],
+        accept_multiple_files=True,
+    )
+    if st.button("Use uploaded PDFs", icon=":material/upload_file:", width="stretch"):
+        if not uploaded_files:
+            st.error("Upload at least one PDF.")
+        else:
+            upload_dir = MEMORY_DIR / "uploaded_pdfs"
+            upload_dir.mkdir(parents=True, exist_ok=True)
+            saved_paths = []
+            for uploaded_file in uploaded_files:
+                file_bytes = uploaded_file.getvalue()
+                digest = hashlib.sha256(file_bytes).hexdigest()[:12]
+                safe_name = "".join(
+                    char if char.isalnum() or char in ("-", "_", ".") else "_"
+                    for char in uploaded_file.name
+                )
+                saved_path = upload_dir / f"{digest}_{safe_name}"
+                saved_path.write_bytes(file_bytes)
+                saved_paths.append(str(saved_path))
+
+            st.session_state.active_pdf_paths = tuple(saved_paths)
+            st.session_state.thread_id = uuid.uuid4().hex
+            st.session_state.chat_messages = []
+            st.success(f"Prepared {len(saved_paths)} PDF document(s).")
+            st.rerun()
+
+    if st.button("Use default dltd.pdf", width="stretch"):
+        default_pdf = str(
+            Path(__file__).resolve().parent / "Documents" / "dltd.pdf"
+        )
+        st.session_state.active_pdf_paths = (default_pdf,)
+        st.session_state.thread_id = uuid.uuid4().hex
+        st.session_state.chat_messages = []
+        st.rerun()
+
+    active_names = [Path(path).name for path in st.session_state.active_pdf_paths]
+    st.caption("Active documents:")
+    st.caption(", ".join(active_names))
 
     with st.form("resume_thread"):
         resume_thread_id = st.text_input("Resume thread ID")
@@ -151,7 +197,7 @@ if prompt:
         }
         final_state = make_initial_state(prompt)
         try:
-            graph = get_graph()
+            graph = get_graph(st.session_state.active_pdf_paths)
             for update in graph.stream(
                 final_state,
                 config=config,
