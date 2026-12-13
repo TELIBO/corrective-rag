@@ -5,8 +5,6 @@
 An Agentic RAG implementation built using LangGraph that improves retrieval quality through document evaluation, query rewriting, web search fallback, and answer reflection.
 
 <img width="1920" height="1200" alt="Screenshot (2343)" src="https://github.com/user-attachments/assets/1896087c-06a2-4eef-9bc7-59d49b57bc76" />
-<img width="1920" height="1200" alt="Screenshot (2344)" src="https://github.com/user-attachments/assets/2c6d4093-b38d-481a-b817-d6980ad1548e" />
-<img width="1920" height="1200" alt="Screenshot (2345)" src="https://github.com/user-attachments/assets/df9aac83-ca5b-426d-a942-89942e86562b" />
 <img width="1920" height="1200" alt="Screenshot (2346)" src="https://github.com/user-attachments/assets/dc186911-dd61-410c-9339-94f05ea5e5db" />
 <img width="1920" height="1200" alt="Screenshot (2347)" src="https://github.com/user-attachments/assets/0439e392-36a9-4f28-8454-a9413cb56bc7" />
 <img width="1920" height="1200" alt="Screenshot (2348)" src="https://github.com/user-attachments/assets/1b5ef5d8-2755-4e76-b267-329e1a4dd015" />
