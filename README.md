@@ -13,168 +13,304 @@ An Agentic RAG implementation built using LangGraph that improves retrieval qual
 <img width="1920" height="1200" alt="Screenshot (2349)" src="https://github.com/user-attachments/assets/6160a4fe-ffeb-4359-b8e8-fd552cb9e0fb" />
 <img width="1920" height="1200" alt="Screenshot (2350)" src="https://github.com/user-attachments/assets/adc18bc2-417b-4dc1-ad1b-4d66ab95b2db" />
 
-## Key Features
+# 🔍 Corrective RAG – Agentic PDF Question Answering System
 
-- Persistent thread IDs for conversation continuity.
-- Source and page references for document-based answers.
-- PDF-based retrieval using FAISS.
-- Hybrid retrieval combining dense and sparse search.
-- BM25 keyword-based retrieval.
-- Reciprocal Rank Fusion (RRF).
+An **Agentic Corrective Retrieval-Augmented Generation (RAG)** system built using **LangGraph** that enables users to interact with PDF documents through an intelligent conversational interface.
+
+Unlike traditional RAG systems, this project introduces retrieval evaluation, corrective retrieval, hybrid search, cross-encoder reranking, web search fallback, and answer reflection to improve response relevance and reliability.
+
+Upload your documents, ask questions, explore contextual follow-ups, and receive AI-generated answers with supporting document references and page numbers.
+
+---
+
+## ✨ Features
+
+### 📄 1. PDF Document Ingestion
+- Upload PDF documents directly through the Streamlit interface.
+- Extract and index document content for retrieval.
+- Support querying uploaded documents.
+- Maintain a list of active documents.
+- Option to use a default PDF for testing.
+
+### 🧠 2. Agentic Corrective RAG
+- Built using LangGraph for orchestrating the retrieval and reasoning workflow.
+- Evaluates retrieved context using LLM-based coverage judgment.
+- Determines whether retrieved information is sufficient to answer a query.
+- Automatically triggers corrective retrieval when context is insufficient.
+- Generates context-grounded responses.
+
+### 🔎 3. Advanced Retrieval Pipeline
+- Hybrid retrieval combining semantic vector search and BM25.
+- Reciprocal Rank Fusion (RRF) to combine retrieval results.
 - Cross-encoder reranking for improved relevance.
-- LLM-based retrieval coverage evaluation.
-- Tavily-powered web search fallback.
-- Context refinement and answer reflection.
+- Context refinement to retain the most useful document chunks.
+
+### 🌐 4. Web Search Fallback
+- Rewrites queries when document retrieval is insufficient.
+- Performs web search to acquire additional information.
+- Combines document and web search context.
+- Reranks the combined context before answer generation.
+
+### 🪞 5. Answer Reflection
+- Evaluates generated answers against the available context.
+- Checks whether responses are adequately supported.
+- Uses reflection to improve answer reliability and grounding.
+
+### 💬 6. Persistent Conversational Memory
+- Maintains conversation history across interactions.
+- Supports contextual follow-up questions.
+- Uses persistent thread IDs to resume previous conversations.
 - SQLite-based conversation persistence.
 
-## Available Implementations
+### 📚 7. Source Attribution
+- Displays the sources used to generate responses.
+- Provides document references and page numbers.
+- Helps users verify answers against the original documents.
 
-| File | Description |
+---
+
+## ⚙️ How It Works
+
+The system implements an Agentic Corrective RAG pipeline using LangGraph.
+
+The workflow combines contextual retrieval, hybrid search, relevance evaluation, corrective retrieval, and answer reflection.
+
+### Architecture
+
+```mermaid
+flowchart TD
+    A([START]) --> B[Contextualize Query]
+    B --> C[Hybrid Retrieve PDF]
+    C --> D[Reciprocal Rank Fusion]
+    D --> E[Cross-Encoder Reranking]
+    E --> F[LLM Coverage Judgment]
+
+    F -->|Sufficient| G[Rerank Combined Context]
+    F -->|Insufficient| H[Rewrite Query + Web Search]
+
+    H --> G
+
+    G --> I[Generate Answer]
+    I --> J[Reflect on Answer]
+    J --> K[Save Assistant Turn]
+    K --> L([END])
+
+    style A fill:#198754,color:#fff
+    style L fill:#198754,color:#fff
+    style F fill:#d97706,color:#fff
+    style J fill:#2563eb,color:#fff
+```
+
+### Workflow Breakdown
+
+| Step | Component | Description |
+|---|---|---|
+| 1 | Contextualization | Resolves the user's query using conversation history. |
+| 2 | Hybrid Retrieval | Retrieves relevant PDF chunks using semantic search and BM25. |
+| 3 | Reciprocal Rank Fusion | Combines results from multiple retrieval methods. |
+| 4 | Cross-Encoder Reranking | Reorders retrieved chunks based on relevance. |
+| 5 | LLM Coverage Judgment | Evaluates whether retrieved context sufficiently answers the query. |
+| 6 | Corrective Retrieval | If context is insufficient, rewrites the query and performs web search. |
+| 7 | Combined Context Reranking | Reranks the combined PDF and web search context. |
+| 8 | Answer Generation | Generates an answer using the refined context. |
+| 9 | Reflection | Evaluates the generated answer for correctness and grounding. |
+| 10 | Conversation Persistence | Saves the assistant turn for future follow-up interactions. |
+
+---
+
+## 🖥️ Application Preview
+
+### 1. Main Interface
+
+Upload PDF documents, manage active documents, and interact with the chatbot.
+
+![Corrective RAG Main Interface](screenshots/main-interface.png)
+
+### 2. Agentic RAG Execution
+
+Observe the workflow execution, including retrieval progress, context evaluation, and answer generation.
+
+![Corrective RAG Workflow](screenshots/workflow-execution.png)
+
+### 3. Generated Answers and Sources
+
+Receive contextual answers with supporting document references and page numbers.
+
+![Corrective RAG Response](screenshots/generated-response.png)
+
+*Note: Add your actual screenshots to a `screenshots` folder and update the image filenames if necessary.*
+
+---
+
+## 🛠️ Technology Stack
+
+| Category | Technologies |
 |---|---|
-| `corrective_rag.py` | Corrective RAG workflow using FAISS similarity retrieval and sentence filtering. |
-| `corrective_rag_v2.py` | Enhanced workflow using hybrid retrieval, BM25, reciprocal rank fusion, and cross-encoder reranking. |
-| `streamlit_app.py` | Interactive Streamlit interface using `corrective_rag_v2.py`. |
-| `requirements.txt` | Python dependencies. |
+| Programming Language | Python |
+| Frontend | Streamlit |
+| Agentic Workflow | LangGraph |
+| LLM Orchestration | LangChain |
+| Retrieval | Vector Search, BM25 |
+| Ranking | Reciprocal Rank Fusion, Cross-Encoder |
+| Memory | SQLite |
+| Document Processing | PDF Loaders and Text Splitters |
+| AI | Large Language Models |
 
-## Workflow
+---
 
-### Standard Corrective RAG Workflow
+## 🧪 Example Interaction
 
-1. Resolve the latest question using recent conversation history.
-2. Retrieve PDF chunks using FAISS.
-3. Evaluate retrieved chunks.
-4. Use PDF evidence when coverage is sufficient.
-5. Rewrite the question for web search if PDF evidence is insufficient.
-6. Search the web using Tavily.
-7. Filter and refine the retrieved evidence.
-8. Generate an answer.
-9. Reflect on the generated answer.
-10. Revise the answer or perform another web search when permitted.
-11. Save the conversation turn in SQLite.
+The following example demonstrates how the chatbot handles document-related questions and contextual follow-ups.
 
-### Hybrid Retrieval Workflow
+**User:**
+> What's the document about?
 
-The enhanced implementation improves retrieval quality by combining multiple retrieval techniques.
+**System:**
 
-**Retrieval Pipeline:**
+The document is a fictional Northstar Robotics handbook that serves as the operations, support, and product knowledge base for the company.
 
-1. Dense semantic retrieval using FAISS.
-2. Sparse lexical retrieval using BM25.
-3. Reciprocal Rank Fusion (RRF) to combine retrieval results.
-4. Cross-encoder reranking to identify the most relevant chunks.
-5. LLM-based coverage judgment.
-6. Tavily web search fallback when PDF evidence is insufficient.
-7. Context reranking and refinement.
-8. Answer generation and reflection.
+It contains:
 
-The hybrid PDF retrieval stage collects up to **30 candidate chunks** and retains up to **6 reranked chunks** for the final answer context.
+- Overview of customer sites and robot fleets.
+- Deployment readiness and support policies.
+- Troubleshooting procedures and error codes.
+- Data privacy and system integration information.
+- Change logs and document-control information.
 
-## Requirements
+The system also provides supporting document references and page numbers.
 
-- Python 3.x
-- Groq API key
-- Tavily API key
-- Internet access for model APIs and web search.
-- CPU support for Hugging Face embedding and reranking models.
-- A PDF file at `Documents/dltd.pdf` for the default setup.
+**Follow-up Question:**
 
-### Main Dependencies
+> Name one policy.
 
-- `langchain-community`
-- `langchain-core`
-- `langchain-groq`
-- `langchain-huggingface`
-- `langchain-text-splitters`
-- `langgraph`
-- `langgraph-checkpoint-sqlite`
-- `faiss-cpu`
-- `sentence-transformers`
-- `rank-bm25`
-- `pypdf`
-- `streamlit`
-- `python-dotenv`
-- `pydantic`
-- `requests`
+**System:**
 
-## Installation
+One of the policies is the **Support Policy and Service Levels**.
+
+The system understands the follow-up using conversational memory rather than treating it as an entirely independent question.
+
+---
+
+## 📂 Project Structure
+
+A simplified representation of the project structure:
+
+```text
+corrective-rag/
+│
+├── streamlit_app.py
+├── corrective_rag.py
+├── corrective_rag_v2.py
+│
+├── requirements.txt
+├── .env
+├── .gitignore
+│
+├── screenshots/
+│   ├── main-interface.png
+│   ├── workflow-execution.png
+│   └── generated-response.png
+│
+└── README.md
+```
+
+*Update the structure according to the actual files in your repository.*
+
+---
+
+## 🚀 Installation & Setup
 
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/TELIBO/corrective-rag.git
+
 cd corrective-rag
 ```
 
 ### 2. Create a Virtual Environment
 
-**Windows:**
-
 ```bash
-python -m venv .venv
+python -m venv venv
 ```
 
-### 3. Activate the Virtual Environment
+Activate the environment:
 
-**Windows:**
+**Windows**
 
 ```bash
-.venv\Scripts\activate
+venv\Scripts\activate
 ```
 
-### 4. Install Dependencies
+**Linux / macOS**
+
+```bash
+source venv/bin/activate
+```
+
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 5. Configure Environment Variables
+### 4. Configure Environment Variables
 
-Create a `.env` file in the project root directory:
+Create a `.env` file in the project root.
+
+Add the API credentials required by your configured LLM, embedding, and web search providers.
 
 ```env
-GROQ_API_KEY=your_groq_api_key
-TAVILY_API_KEY=your_tavily_api_key
+LLM_API_KEY=your_api_key
 ```
 
-### 6. Add Your PDF
+*Use the exact environment variable names expected by your implementation.*
 
-Place your PDF document inside the `Documents` directory.
-
-For the default configuration, use:
-
-```text
-Documents/
-    dltd.pdf
-```
-
-## Running the Application
-
-Launch the Streamlit interface:
+### 5. Run the Application
 
 ```bash
 streamlit run streamlit_app.py
 ```
 
-Open the local URL displayed in your terminal to interact with the application.
+Open the application in your browser:
 
-## Tech Stack
+```text
+http://localhost:8501
+```
 
-| Technology | Purpose |
-|---|---|
-| Python | Core programming language |
-| LangGraph | Agentic workflow orchestration |
-| LangChain | LLM and retrieval integration |
-| FAISS | Dense vector retrieval |
-| BM25 | Sparse keyword retrieval |
-| Cross-Encoder | Document reranking |
-| Groq | LLM inference |
-| Tavily | Web search |
-| Hugging Face | Embedding and reranking models |
-| SQLite | Conversation persistence |
-| Streamlit | Interactive user interface |
+---
 
-## Project Goal
+## 🔮 Future Enhancements
 
-The goal of this project is to build a more reliable RAG system that goes beyond traditional similarity-based retrieval.
+- Multi-format document ingestion.
+- Improved multi-document retrieval.
+- Advanced query decomposition.
+- Retrieval evaluation and observability.
+- Document-level metadata filtering.
+- Better source verification.
+- Cloud deployment and scalable infrastructure.
+- Enhanced conversational memory management.
 
-By combining hybrid retrieval, intelligent document evaluation, web search fallback, and answer reflection, the system aims to improve the relevance, coverage, and reliability of generated responses.
+---
+
+## 👨‍💻 Author
+
+### Sanjay Sajnani
+
+Software Engineer | Agentic AI | Cloud Computing
+
+Passionate about building intelligent applications, exploring Agentic AI architectures, and developing practical solutions using emerging technologies.
+
+- **GitHub:** [TELIBO](https://github.com/TELIBO)
+- **LinkedIn:** [Connect with me](YOUR_LINKEDIN_URL)
+- **LeetCode:** [TELIBO](https://leetcode.com/TELIBO/)
+
+---
+
+<p align="center">
+  <b>Making Retrieval-Augmented Generation more intelligent, contextual, and reliable.</b>
+</p>
+
+<p align="center">
+  ⭐ If you find this project interesting, consider giving it a star!
+</p>
