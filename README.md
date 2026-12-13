@@ -4,13 +4,6 @@
 
 An Agentic RAG implementation built using LangGraph that improves retrieval quality through document evaluation, query rewriting, web search fallback, and answer reflection.
 
-<img width="1920" height="1200" alt="Screenshot (2343)" src="https://github.com/user-attachments/assets/1896087c-06a2-4eef-9bc7-59d49b57bc76" />
-<img width="1920" height="1200" alt="Screenshot (2346)" src="https://github.com/user-attachments/assets/dc186911-dd61-410c-9339-94f05ea5e5db" />
-<img width="1920" height="1200" alt="Screenshot (2347)" src="https://github.com/user-attachments/assets/0439e392-36a9-4f28-8454-a9413cb56bc7" />
-<img width="1920" height="1200" alt="Screenshot (2348)" src="https://github.com/user-attachments/assets/1b5ef5d8-2755-4e76-b267-329e1a4dd015" />
-<img width="1920" height="1200" alt="Screenshot (2349)" src="https://github.com/user-attachments/assets/6160a4fe-ffeb-4359-b8e8-fd552cb9e0fb" />
-<img width="1920" height="1200" alt="Screenshot (2350)" src="https://github.com/user-attachments/assets/adc18bc2-417b-4dc1-ad1b-4d66ab95b2db" />
-
 # 🔍 Corrective RAG – Agentic PDF Question Answering System
 
 An **Agentic Corrective Retrieval-Augmented Generation (RAG)** system built using **LangGraph** that enables users to interact with PDF documents through an intelligent conversational interface.
@@ -117,7 +110,12 @@ flowchart TD
 ---
 
 ## 🖥️ Application Preview
-
+<img width="1920" height="1200" alt="Screenshot (2343)" src="https://github.com/user-attachments/assets/1896087c-06a2-4eef-9bc7-59d49b57bc76" />
+<img width="1920" height="1200" alt="Screenshot (2346)" src="https://github.com/user-attachments/assets/dc186911-dd61-410c-9339-94f05ea5e5db" />
+<img width="1920" height="1200" alt="Screenshot (2347)" src="https://github.com/user-attachments/assets/0439e392-36a9-4f28-8454-a9413cb56bc7" />
+<img width="1920" height="1200" alt="Screenshot (2348)" src="https://github.com/user-attachments/assets/1b5ef5d8-2755-4e76-b267-329e1a4dd015" />
+<img width="1920" height="1200" alt="Screenshot (2349)" src="https://github.com/user-attachments/assets/6160a4fe-ffeb-4359-b8e8-fd552cb9e0fb" />
+<img width="1920" height="1200" alt="Screenshot (2350)" src="https://github.com/user-attachments/assets/adc18bc2-417b-4dc1-ad1b-4d66ab95b2db" />
 ### 1. Main Interface
 
 Upload PDF documents, manage active documents, and interact with the chatbot.
